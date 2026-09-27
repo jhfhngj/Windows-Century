@@ -1,5 +1,5 @@
 # 🌐 **Windows Century**
-A browser‑native operating system simulation with a persistent virtual filesystem, modular apps, and a retro‑inspired window manager — all running client‑side.
+A browser OS running client‑side.
 
 <p align="center">
   <img src="w97.png" alt="Windows Century logo — looks like Windows 3.1’s logo, but the panes are replaced with a peanut‑butter‑sandwich / Tac Nyan pop‑tart filling." width="256" style="image-rendering: pixelated">
@@ -8,8 +8,7 @@ A browser‑native operating system simulation with a persistent virtual filesys
 ---
 
 ## 🚀 Overview
-Windows Century is a fake OS that runs entirely in your browser.  
-It’s inspired by the Windows93/96/97/99 lineage, but built with a more simple approach.
+Windows Century is an OS that runs in your browser.  
 
 The system includes:
 
@@ -17,23 +16,22 @@ The system includes:
 - A window manager  
 - Built‑in apps  
 - A simple app framework  
-- A reset mechanism  
-- No backend, no servers, no tracking  
+- A reset mechanism
 
 Everything lives inside the browser.
 
 ### Notes
 
-1. The GitHub Pages hosting of Windows Century isn't working right now. Soon I'll set up yet another server and host it there, but in the meantime you can get Python, run `python3 -m http.server` in Windows Century's directory, and go to localhost:8000 in your browser. Don't worry, you'll see later that (spoiler alert) the user files aren't on server's disk, it's on client's disk, so you'll have so much space.
+1. The GitHub Pages hosting of Windows Century isn't working right now. Soon I'll set up yet another server and host it there, but in the meantime you can get Python, run `python3 -m http.server` in Windows Century's directory, and go to localhost:8000 in your browser. Don't worry, you'll see later that (spoiler alert) the user files aren't on server's disk, it's on client's disk, so you'll have so much space left.
 
-2. If you want a normal reset, reset once. If you want to reset the apps too and get the new version or new apps, reset twice.
+2. If you want a normal reset, reset once. If you want to reset the apps too and get the new version or new apps, reset twice. Don't know why.
 
 ---
 
 ## 📁 Filesystem
 Windows Century stores its entire virtual disk in the browser’s storage as:
 
-```
+```plaintext
 w97.json
 ```
 
@@ -47,6 +45,8 @@ This file contains:
 The OS loads this file at boot and saves changes automatically.
 
 Don't save an ISO, as the entire filesystem is in memory too.
+
+(Planning to let the user host the filesystem themselves)
 
 ---
 
@@ -85,12 +85,12 @@ Apps are built using a small UI toolkit located under `/system/ui/ui.js`:
 - `renderWindow(title, body, width, height)` — display a window  
 - Inputs, buttons, text, images, iframes, etc.  
 
-This makes it easy to create new apps with minimal boilerplate.
+This makes it easy to create new apps with minimal pain.
 
 If you want to make an app that uses the filesystem, the FS interface lives under `/system/important/fs.js`:
 
 - `listDir(path)` — returns `[name, value]` pairs  
-- `createDirTreeTo(path)` — ensures a directory path exists  
+- `createDirTreeTo(path)` — ensures a directory path exists by creating a directory tree there
 - `newFile(path, name, contents)` — create a file  
 - `readFile(path, name)` — read a file  
 - `removeFile(path, name)` — delete a file  
@@ -103,7 +103,7 @@ If you want to make an app that uses the filesystem, the FS interface lives unde
 > Because the system is the real website, not the virtual filesystem.  
 > You’re editing the OS, not the server. Okay?
 > *“But why is the OS internals on the server and not in the FS?”*
-> Because I tested & created UI before FS :(
+> Because I tested & created UI before FS :/
 
 ---
 
@@ -114,11 +114,11 @@ If the reset button doesn’t work (rare browser storage issue), you can manuall
 
 ### **Edge**
 1. Open `edge://settings/privacy/cookies/allCookies`  
-2. Search for your domain  
+2. Search for your provider's domain
 3. Delete the entry  
 4. Restart the browser  
 
-This fully wipes the virtual disk.
+This wipes the virtual disk. May not work lol.
 
 ---
 
@@ -135,7 +135,7 @@ var text = win.newText("Hello world");
 win.newButton("Date.now me", function(){
     text.textContent = Date.now();
 });
-renderWindow("Foo bar bad baf doo", win.output, 400, 300);
+renderWindow("Foo bar", win.output, 400, 300);
 ```
 
 The OS loads and runs apps dynamically.
@@ -146,7 +146,7 @@ The OS loads and runs apps dynamically.
 ```
 /system
     /ui             → window manager/UI toolkit + taskbar
-    /important      → filesystem logic
+    /important      → filesystem stuff
     /libs           → libraries you may or may not need
     /startupscripts → startup scripts
     /script.js      → bootloader
@@ -162,7 +162,7 @@ In CenturyFS:
 
 ## 🧪 Status
 Windows Century is in early development.  
-Expect rough edges, missing features, and occasional bugs.
+Expect bugs, easter eggs, bugs, and glitches.
 
 ---
 
