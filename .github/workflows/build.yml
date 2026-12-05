@@ -1,4 +1,4 @@
-name: Build and Commit Executables
+name: Nuitka is tasty.
 
 on:
   push:
@@ -20,9 +20,15 @@ jobs:
           - os: windows-latest
             output_name: serv.exe
             artifact_name: serv-windows
+            pip_packages: "waitress"
+            nuitka_packages: "waitress"
           - os: ubuntu-latest
             output_name: serv.lin
             artifact_name: serv-linux
+            pip_packages: "gunicorn waitress"
+            nuitka_packages: |
+              gunicorn
+              waitress
 
     runs-on: ${{ matrix.os }}
 
@@ -38,12 +44,13 @@ jobs:
 
       - name: Install Linux build tools (Ubuntu only)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y patchelf ccache
+        run: sudo apt-get update && sudo-get install -y patchelf ccache
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install ${{ matrix.pip_packages }}
         shell: bash
 
       - name: Build executable with Nuitka
@@ -54,6 +61,7 @@ jobs:
           mode: onefile
           output-dir: .
           output-filename: ${{ matrix.output_name }}
+          include-package: ${{ matrix.nuitka_packages }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

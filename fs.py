@@ -1,5 +1,3 @@
-from gunicorn.app.base import BaseApplication
-
 def freshFS():
     return """{ "/": {"ThirdPartyLicenses.md":`# Third‑Party Components
 
@@ -896,24 +894,32 @@ def add_cors_headers(response):
     response.headers["Access-Control-Allow-Headers"] = "Content-Type, Range"
     response.headers["Access-Control-Expose-Headers"] = "Content-Range, Content-Length, Accept-Ranges"
     return response
+def runthing():
+    try:
+        from gunicorn.app.base import BaseApplication
 
-class StandaloneApplication(BaseApplication):
-    def __init__(self, app, options=None):
-        self.application = app
-        self.options = options or {}
-        super().__init__()
+        class StandaloneApplication(BaseApplication):
+            def __init__(self, app, options=None):
+                self.application = app
+                self.options = options or {}
+                super().__init__()
 
-    def load_config(self):
-        for key, value in self.options.items():
-            if key in self.cfg.settings and value is not None:
-                self.cfg.set(key.lower(), value)
+            def load_config(self):
+                for key, value in self.options.items():
+                    if key in self.cfg.settings and value is not None:
+                        self.cfg.set(key.lower(), value)
 
-    def load(self):
-        return self.application
+            def load(self):
+                return self.application
+
+        options = {
+            "bind": "0.0.0.0:5000",
+            "workers": 1,
+        }
+        StandaloneApplication(app, options).run()
+    except ImportError:
+        from waitress import serve
+        serve(app, host="0.0.0.0", port=5000)
 
 if __name__ == "__main__":
-    options = {
-        "bind": "0.0.0.0:5000",
-        "workers": 1,
-    }
-    StandaloneApplication(app, options).run()
+    runthing()
