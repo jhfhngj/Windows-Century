@@ -1,9 +1,15 @@
-name: Build Windows & Linux Executables
+name: Build and Commit Executables
 
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'serv.exe'
+      - 'serv.lin'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -54,3 +60,34 @@ jobs:
         with:
           name: ${{ matrix.artifact_name }}
           path: ${{ matrix.output_name }}
+
+  commit-binaries:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download Windows binary
+        uses: actions/download-artifact@v4
+        with:
+          name: serv-windows
+          path: .
+
+      - name: Download Linux binary
+        uses: actions/download-artifact@v4
+        with:
+          name: serv-linux
+          path: .
+
+      - name: Make Linux binary executable
+        run: chmod +x serv.lin
+
+      - name: Commit and push binaries to repo root
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add -f serv.exe serv.lin
+          git diff --staged --quiet || git commit -m "Build serv.exe and serv.lin [skip ci]"
+          git push
