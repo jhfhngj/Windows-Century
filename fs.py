@@ -722,22 +722,30 @@ function createRufflePlayer(containerId) {
 const ruf = createRufflePlayer("ruffle-container");
 `,"Cursor.js":`function createCursor() {
     var cursor = document.createElement("img");
-    cursor.src = "/system/cool photos/cursor.png";
-    cursor.style.position = "absolute";
+    cursor.src = "/system/cool%20photos/cursor.png";
+    cursor.style.position = "fixed";
     cursor.style.left = "0px";
     cursor.style.top = "0px";
+    cursor.style.zIndex = "999999";
+    cursor.style.pointerEvents = "none";
+    cursor.style.transition = "left 0.4s ease, top 0.4s ease";
 
     cursor.moveTo = function(element, callback) {
+        if (!element) {
+            console.warn("Cursor target not found!");
+            return;
+        }
         cursor.selected = element;
-        cursor.style.left = element.offsetLeft + "px";
-        cursor.style.top = element.offsetTop + "px";
+        const rect = element.getBoundingClientRect();
+        cursor.style.left = (rect.left + rect.width / 2) + "px";
+        cursor.style.top = (rect.top + rect.height / 2) + "px";
         if (callback) setTimeout(callback, 500);
     };
 
     cursor.click = function() {
         if (cursor.selected) {
             cursor.selected.click();
-            cursor.selected.focus()
+            cursor.selected.focus();
         }
     };
 
@@ -760,13 +768,31 @@ var cursor = createCursor();
 cursor.moveTo(document.getElementById("start-button"), function() {
     cursor.click();
 
-    cursor.moveTo(document.getElementById("app-Notes-2-0-js"), function() {
-        cursor.click();
-        cursor.moveTo(document.getElementById("notes"), function() {
+    setTimeout(() => {
+        const menu = document.getElementById("0x001929FEFF");
+        const notesBtn = document.getElementById("app-Notes-2-0-js") ||
+            Array.from(document.querySelectorAll("#0x001929FEFF button"))
+                .find(b => b.textContent.trim() === "Notes 2.0");
+
+        if (!notesBtn) {
+            console.error("Notes 2.0 button not found! Buttons in menu:",
+                Array.from(menu.querySelectorAll("button")).map(b => ({ id: b.id, text: b.textContent }))
+            );
+            return;
+        }
+
+        cursor.moveTo(notesBtn, function() {
             cursor.click();
-            cursor.type("THis is a CUrsor doing NOt a Single Job for you!");
+
+            setTimeout(() => {
+                const notesBox = document.getElementById("notes") || document.querySelector("textarea");
+                cursor.moveTo(notesBox, function() {
+                    cursor.click();
+                    cursor.type("THis is a CUrsor doing NOt a Single Job for you!");
+                });
+            }, 400);
         });
-    });
+    }, 200);
 });
 `}} };"""
 
@@ -833,13 +859,6 @@ def stream_media():
         conditional=True,
         as_attachment=False
     )
-
-
-@app.route('/fresh-json')
-def fresh():
-    # Tip: If your frontend uses JSON.parse(), replace JS backticks with valid JSON
-    return freshFS(), 200, {'Content-Type': 'application/javascript; charset=utf-8'}
-
 
 @app.route('/write', methods=['GET', 'POST'])
 def write():

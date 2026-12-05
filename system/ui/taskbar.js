@@ -116,12 +116,14 @@ var menuOpen = false
         button.className = "win95-button"
         button.textContent = filename.replace(".js", "")
         button.onclick = function(){loadScript(code)}
+        button.id = "app-" + filename.replace(/[^a-zA-Z0-9_-]/g, "-");
         menu.appendChild(button)
     } else if (filename.endsWith(".ps")) {
         const button = document.createElement("button")
         button.className = "win95-button"
         button.textContent = filename.replace(".ps", "")
         button.onclick = function(){loadPyScript(code)}
+        button.id = "app-" + filename.replace(/[^a-zA-Z0-9_-]/g, "-");
         menu.appendChild(button)
     }
 }
