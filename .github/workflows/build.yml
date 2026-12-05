@@ -44,7 +44,7 @@ jobs:
 
       - name: Install Linux build tools (Ubuntu only)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo-get install -y patchelf ccache
+        run: sudo apt-get update && sudo apt-get install -y patchelf ccache
 
       - name: Install dependencies
         run: |
