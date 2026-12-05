@@ -74,7 +74,7 @@ document.onkeydown = function(ev){e = ev}
 var finished = false
 
 import { renderBackground, renderWindow, WindowCreator, betterAlert } from "/system/ui/ui.js";
-import { reinstall, newFile } from "/system/important/fs.js";
+import { reinstall, newFile, restore, backup } from "/system/important/fs.js";
 async function downloadFS() {
     const root = await navigator.storage.getDirectory();
     const fileHandle = await root.getFileHandle("w97.json");
@@ -100,16 +100,8 @@ function safemode() {
     win.newText("You have entered Recovery Mode. This indicates you want to fix something. What would you like to do as for your computer?")
     win.newButton("Reset",function(){reinstall();location.reload()})
     win.newButton("Enable Firstboot",function(){newFile("/","firstboot","1");location.reload()})
-    win.newButton("Create Backup",async function(){downloadFS()})
-    win.newButton("Restore from Backup",async function(){var input = document.createElement("input");
-        input.type = "file";
-        input.onchange = async () => {
-            await importFS(input.files[0]);
-            console.log("Imported!");
-            betterAlert("Imported!")
-        };
-        input.click();
-        })
+    win.newButton("Create Backup",async function(){betterAlert(await backup())})
+    win.newButton("Restore from Backup",async function(){betterAlert(await restore())})
     win.newButton("Exit",function(){location.reload()})
     renderWindow("Recovery Mode",win.output,innerWidth,innerHeight)
 }

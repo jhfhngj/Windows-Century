@@ -274,6 +274,24 @@ function resolvePath(path) {
     return node;
 }
 
+async function backupfs() {
+    var out = await request("/backup")
+    return out.text()
+}
+
+async function restorefs() {
+    var out = await request("/restore")
+    return out.text()
+}
+
+export async function backup() {
+    return await backupfs()
+}
+
+export async function restore() {
+    return await restorefs()
+}
+
 export function freshFS() {
     if (!freshTemplate) {
         throw new Error("The fresh filesystem has not loaded yet");
@@ -369,20 +387,8 @@ function safemode() {
         betterAlert("Reinstallation Complete.");
     });
     win.newButton("Restore from Backup", async function () {
-        const input = document.createElement("input");
-        input.type = "file";
-        input.onchange = async () => {
-            const file = input.files?.[0];
-            if (!file) return;
-            const restored = JSON.parse(await file.text());
-            if (!isFilesystem(restored)) {
-                throw new Error("The backup does not contain a valid filesystem");
-            }
-            fs = restored;
-            await queueWrite(() => saveFS(fs));
-            betterAlert("Restoration Complete.");
-        };
-        input.click();
+        betterAlert(await restore())
+        betterAlert("When ready, restart Windows Century")
     });
     win.newButton("Exit", function () {
         location.reload();

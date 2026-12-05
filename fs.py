@@ -799,12 +799,12 @@ cursor.moveTo(document.getElementById("start-button"), function() {
 import os
 from flask import Flask, send_from_directory, request, abort, jsonify
 from werkzeug.security import safe_join
-
+from pathlib import Path
 
 app = Flask(__name__)
 MEDIA_FOLDER = os.path.abspath('tosave')
 os.makedirs(MEDIA_FOLDER, exist_ok=True)
-import shutil
+import shutil,zipfile
 
 # Add this helper + routes to your existing fs.py
 def build_tree(directory):
@@ -913,6 +913,43 @@ def add_cors_headers(response):
     response.headers["Access-Control-Allow-Headers"] = "Content-Type, Range"
     response.headers["Access-Control-Expose-Headers"] = "Content-Range, Content-Length, Accept-Ranges"
     return response
+@app.route('/backup')
+def fsave():
+    try:
+        global MEDIA_FOLDER
+        source_dir = Path(MEDIA_FOLDER)
+        output_zip = Path("wcydisk.zip")
+
+        # Use ZIP_DEFLATED with a low compresslevel (1-3) for speed on huge folders,
+        # or ZIP_STORED if files are already compressed (videos, images, existing zips).
+        with zipfile.ZipFile(
+            output_zip, 
+            mode="w", 
+            compression=zipfile.ZIP_DEFLATED, 
+            compresslevel=4, 
+            allowZip64=True
+        ) as zf:
+            for file in source_dir.rglob("*"):
+                if file.is_file():
+                    print(f"Adding: {file.name}")
+                    zf.write(file, arcname=file.relative_to(source_dir))
+        return 'done'
+    except Exception as e:
+        print(e)
+        return str(e)
+@app.route('/restore')
+def fload():
+    global MEDIA_FOLDER
+    try:
+        zip_path = Path("wcydisk.zip")
+        extract_to = Path(MEDIA_FOLDER)
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            zf.extractall(extract_to)
+        return "done"
+    except Exception as e:
+        print(e)
+        return str(e)
+
 def runthing():
     try:
         from gunicorn.app.base import BaseApplication
@@ -937,7 +974,7 @@ def runthing():
         }
         StandaloneApplication(app, options).run()
     except ImportError:
-        from waitress import serve
+        from waitress import serve # pyright: ignore[reportMissingModuleSource]
         serve(app, host="127.0.0.1", port=5000)
 
 if __name__ == "__main__":
