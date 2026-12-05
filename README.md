@@ -12,13 +12,13 @@ Windows Century is an OS that runs in your browser.
 
 The system includes:
 
-- A persistent virtual filesystem  
+- A persistent network FS
 - A window manager  
-- Built‑in apps  
+- Built‑in bloatware
 - A simple app framework  
 - A reset mechanism
 
-Everything lives inside the browser.
+Everything lives inside the browser, except the FS.
 
 ### Notes
 
@@ -29,24 +29,20 @@ Everything lives inside the browser.
 ---
 
 ## 📁 Filesystem
-Windows Century stores its entire virtual disk in the browser’s storage as:
+Windows Century stores its entire disk on yours, using fs.py, which you can run precompiled as fs.bin (FS12), serv.exe (FS12+), and serv.lin (FS12+).
 
-```plaintext
-w97.json
-```
-
-This file contains:
+This program then makes a directory containing your network FS:
 
 - Directories  
 - Files  
 - Installed apps  
 - User data  
 
-The OS loads this file at boot and saves changes automatically.
+The OS loads this at boot and saves changes automatically.
 
-Don't save an ISO, as the entire filesystem is in memory too.
+ISO saving hasn't been tested yet, but go ahead!
 
-(Planning to let the user host the filesystem themselves)
+User can host FS now.
 
 ---
 
@@ -102,7 +98,7 @@ If you want to make an app that uses the filesystem, the FS interface lives unde
 > *“But why can’t I just write to system?”*  
 > Because the system is the real website, not the virtual filesystem.  
 > You’re editing the OS, not the server. Okay?
-> *“But why is the OS internals on the server and not in the FS?”*
+> *“But why are the OS internals on the server and not in the FS?”*
 > Because I tested & created UI before FS :/
 
 ---
@@ -110,7 +106,7 @@ If you want to make an app that uses the filesystem, the FS interface lives unde
 ## 🔄 Resetting the OS
 The **Reset this PC** app reinstalls the default filesystem.
 
-If the reset button doesn’t work (rare browser storage issue), you can manually clear the OS storage:
+If the reset button doesn’t work (rare), you can manually clear the OS storage:
 
 ### **Edge**
 1. Open `edge://settings/privacy/cookies/allCookies`  
@@ -118,12 +114,12 @@ If the reset button doesn’t work (rare browser storage issue), you can manuall
 3. Delete the entry  
 4. Restart the browser  
 
-This wipes the virtual disk. May not work lol.
+This wipes the virtual disk. May not work.
 
 ---
 
 ## 🛠️ Developing Apps
-Apps are simple ES modules stored in `/apps/`.
+Apps are simple modules stored in network `/apps/`.
 
 Example structure:
 
@@ -162,7 +158,7 @@ In CenturyFS:
 
 ## 🧪 Status
 Windows Century is in early development.  
-Expect bugs, easter eggs, bugs, and glitches.
+Expect bugs, bugs, and glitches.
 
 ---
 
