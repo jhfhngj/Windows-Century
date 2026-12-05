@@ -29,7 +29,7 @@ Everything lives inside the browser, except the FS.
 ---
 
 ## 📁 Filesystem
-Windows Century stores its entire disk on yours, using fs.py, which you can run precompiled as fs.bin (FS12), serv.exe (FS12+), and serv.lin (FS12+).
+Windows Century stores its entire disk on yours at ./tosave, using fs.py, which you can run precompiled as fs.bin (FS12), serv.exe (FS12+), and serv.lin (FS12+).
 
 This program then makes a directory containing your network FS:
 
