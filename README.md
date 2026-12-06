@@ -106,15 +106,14 @@ If you want to make an app that uses the filesystem, the FS interface lives unde
 ## 🔄 Resetting the OS
 The **Reset this PC** app reinstalls the default filesystem.
 
-If the reset button doesn’t work (rare), you can manually clear the OS storage:
+If the reset button doesn’t work, you can manually clear the OS storage by following these instructions:
 
-### **Edge**
-1. Open `edge://settings/privacy/cookies/allCookies`  
-2. Search for your provider's domain
-3. Delete the entry  
-4. Restart the browser  
-
-This wipes the virtual disk. May not work.
+1. Open your `tosave` folder.
+2. Go up one.
+3. Delete tosave.
+4. Restart the filesystem server.
+5. Restart Windows Century.
+6. > `You're welcome`
 
 ---
 
