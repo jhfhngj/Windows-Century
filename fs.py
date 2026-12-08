@@ -796,11 +796,13 @@ cursor.moveTo(document.getElementById("start-button"), function() {
 });
 `}} };"""
 
-import os
+import os, threading, multiprocessing
 from flask import Flask, send_from_directory, request, abort, jsonify
 from werkzeug.security import safe_join
 from pathlib import Path
+from http.server import HTTPServer, SimpleHTTPRequestHandler
 
+handler = HTTPServer(("localhost",8000),SimpleHTTPRequestHandler)
 app = Flask(__name__)
 MEDIA_FOLDER = os.path.abspath('tosave')
 os.makedirs(MEDIA_FOLDER, exist_ok=True)
@@ -950,32 +952,54 @@ def fload():
         print(e)
         return str(e)
 
-def runthing():
+
+def _run_gunicorn(app):
+    from gunicorn.app.base import BaseApplication
+
+    class StandaloneApplication(BaseApplication):
+        def __init__(self, app, options=None):
+            self.application = app
+            self.options = options or {}
+            super().__init__()
+
+        def load_config(self):
+            for key, value in self.options.items():
+                if key in self.cfg.settings and value is not None:
+                    self.cfg.set(key.lower(), value)
+
+        def load(self):
+            return self.application
+
+    options = {
+        "bind": "127.0.0.1:5000",
+        "workers": 1,
+    }
+    StandaloneApplication(app, options).run()
+
+
+def runthing(app):
     try:
-        from gunicorn.app.base import BaseApplication
+        import gunicorn  # noqa: F401
 
-        class StandaloneApplication(BaseApplication):
-            def __init__(self, app, options=None):
-                self.application = app
-                self.options = options or {}
-                super().__init__()
-
-            def load_config(self):
-                for key, value in self.options.items():
-                    if key in self.cfg.settings and value is not None:
-                        self.cfg.set(key.lower(), value)
-
-            def load(self):
-                return self.application
-
-        options = {
-            "bind": "127.0.0.1:5000",
-            "workers": 1,
-        }
-        StandaloneApplication(app, options).run()
+        proc = multiprocessing.Process(
+            target=_run_gunicorn,
+            args=(app,),
+            daemon=True,
+        )
+        proc.start()
+        return proc
     except ImportError:
-        from waitress import serve # pyright: ignore[reportMissingModuleSource]
-        serve(app, host="127.0.0.1", port=5000)
+        from waitress import serve  # pyright: ignore[reportMissingModuleSource]
+
+        thread = threading.Thread(
+            target=serve,
+            args=(app,),
+            kwargs={"host": "127.0.0.1", "port": 5000},
+            daemon=True,
+        )
+        thread.start()
+        return thread
 
 if __name__ == "__main__":
+    handler.serve_forever()
     runthing()
