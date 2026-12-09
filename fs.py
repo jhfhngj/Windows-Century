@@ -1001,5 +1001,5 @@ def runthing(app):
         return thread
 
 if __name__ == "__main__":
+    runthing(app)
     handler.serve_forever()
-    runthing()
