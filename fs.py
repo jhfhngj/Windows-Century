@@ -849,7 +849,9 @@ def get_safe_path(rel_path):
         abort(403, description="Invalid path")
     return full_path
 
-
+@app.route("/fresh-json")
+def freshfy():
+    return freshFS()
 @app.route('/stream/')
 def stream_media():
     filename = request.args.get("filename")
@@ -921,7 +923,6 @@ def fsave():
         global MEDIA_FOLDER
         source_dir = Path(MEDIA_FOLDER)
         output_zip = Path("wcydisk.zip")
-
         # Use ZIP_DEFLATED with a low compresslevel (1-3) for speed on huge folders,
         # or ZIP_STORED if files are already compressed (videos, images, existing zips).
         with zipfile.ZipFile(
@@ -954,7 +955,7 @@ def fload():
 
 
 def _run_gunicorn(app):
-    from gunicorn.app.base import BaseApplication
+    from gunicorn.app.base import BaseApplication # pyright: ignore[reportMissingModuleSource]
 
     class StandaloneApplication(BaseApplication):
         def __init__(self, app, options=None):
@@ -979,7 +980,7 @@ def _run_gunicorn(app):
 
 def runthing(app):
     try:
-        import gunicorn  # noqa: F401
+        import gunicorn # pyright: ignore[reportMissingModuleSource]
 
         proc = multiprocessing.Process(
             target=_run_gunicorn,
@@ -989,12 +990,12 @@ def runthing(app):
         proc.start()
         return proc
     except ImportError:
-        from waitress import serve  # pyright: ignore[reportMissingModuleSource]
+        from waitress import serve # pyright: ignore[reportMissingModuleSource]
 
         thread = threading.Thread(
             target=serve,
             args=(app,),
-            kwargs={"host": "127.0.0.1", "port": 5000},
+            kwargs={"host": "localhost", "port": 5000},
             daemon=True,
         )
         thread.start()
