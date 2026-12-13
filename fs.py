@@ -801,6 +801,10 @@ from flask import Flask, send_from_directory, request, abort, jsonify
 from werkzeug.security import safe_join
 from pathlib import Path
 from http.server import HTTPServer, SimpleHTTPRequestHandler
+try:
+    from pip._internal.cli.main import main as pip_main
+except:
+    from pip._internal import main as pip_main
 
 handler = HTTPServer(("localhost",8000),SimpleHTTPRequestHandler)
 app = Flask(__name__)
@@ -979,28 +983,31 @@ def _run_gunicorn(app):
 
 
 def runthing(app):
-    try:
-        import gunicorn # pyright: ignore[reportMissingModuleSource]
+    if os.name != "nt":
+        try:
+            import gunicorn
+            proc = multiprocessing.Process(
+                target=_run_gunicorn,
+                args=(app,),
+                daemon=True,
+            )
+            proc.start()
+            return proc
+        except ImportError:
+            pip_main(["install","gunicorn","--break-system-packages"])
 
-        proc = multiprocessing.Process(
-            target=_run_gunicorn,
-            args=(app,),
-            daemon=True,
-        )
-        proc.start()
-        return proc
-    except ImportError:
-        from waitress import serve # pyright: ignore[reportMissingModuleSource]
-
-        thread = threading.Thread(
-            target=serve,
-            args=(app,),
-            kwargs={"host": "localhost", "port": 5000},
-            daemon=True,
-        )
-        thread.start()
-        return thread
+    from waitress import serve
+    thread = threading.Thread(
+        target=serve,
+        args=(app,),
+        kwargs={"host": "127.0.0.1", "port": 5000},
+        daemon=True,
+    )
+    thread.start()
+    return thread
 
 if __name__ == "__main__":
+    multiprocessing.freeze_support()
     runthing(app)
+    handler = HTTPServer(("127.0.0.1", 8000), SimpleHTTPRequestHandler)
     handler.serve_forever()
