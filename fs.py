@@ -806,7 +806,6 @@ try:
 except:
     from pip._internal import main as pip_main
 
-handler = HTTPServer(("localhost",8000),SimpleHTTPRequestHandler)
 app = Flask(__name__)
 MEDIA_FOLDER = os.path.abspath('tosave')
 os.makedirs(MEDIA_FOLDER, exist_ok=True)
